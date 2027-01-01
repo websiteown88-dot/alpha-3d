@@ -762,7 +762,7 @@ const wide=(f,g)=>{g();fovT=f;C.maxPolarAngle=1.78};
 const LY=()=>PV()?wide(88,()=>raw(new V3(166.7,2.5,336.6),new V3(159.6,6.6,316))):wide(69,()=>raw(new V3(166.7,2.5,336.6),new V3(161.1,5.3,317.3)));
 /* 萊爾富：從安新五路對面正看店面 */
 const HL=()=>PV()?wide(62,()=>raw(new V3(-38.5,3.4,125.5),new V3(-3.3,6.6,122.2))):wide(46,()=>raw(new V3(-29,3,128.5),new V3(-3.3,5.4,123.3)));
-/* ==== 範圍：100M／500M（下方按鈕）與 500 公尺／1／2／3 公里（人口商圈卡片）。藍圈圓心＝力羽 ==== */
+/* ==== 範圍：500 公尺／1／2／3 公里（人口商圈卡片）。藍圈圓心＝力羽 ==== */
 let farR=0,popSync=()=>{};const RGS={};
 for(const r of[500,1000,2000,3000]){const w=r*.0032+.15,g=new THREE.RingGeometry(r-w,r+w,192);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1b67cf,transparent:true,opacity:.85,depthTest:false,fog:false}));m.position.y=.8;m.renderOrder=5;m.visible=false;S.add(m);RGS[r]=m;put(r<1000?`方圓 ${r} 公尺`:`方圓 ${r/1000} 公里`,'rg',0,-r,2,92,9e9,{rg:r})}
 function farSet(r){farR=r;for(const k in RGS)RGS[k].visible=+k===r;wideSet(r)}
@@ -839,7 +839,7 @@ const voTick=dt=>{const[a,b]=inG?[0,0]:voT(),k=1-Math.exp(-dt*5);vox+=(a-vox)*k;
 
 GRASSM.push(...GR0.filter(Boolean));
 const GV=()=>PV()?raw(new V3(-26,5.2,-15),new V3(-6,3.2,17.5)):raw(new V3(-31,6.2,-6),new V3(-2,2.6,22.5));
-const VW=[['100M',()=>rng(100)],['500M',()=>rng(500)],['力羽外觀',()=>GV()],['大門',()=>PV()?raw(new V3(-29,3,17),new V3(-6.2,3.6,20.2)):raw(new V3(-17.2,2.4,16.5),new V3(-6.2,2.9,20.4))],['招牌',()=>raw(new V3(PV()?-16.5:-14.8,2.4,7),new V3(-6.2,2.85,9.7))],['旅館',()=>at(12,24,100*fit(),318,20,10)],['團課教室',()=>raw(new V3(18.5,2.1,PV()?-60:-55.5),new V3(18.5,2.25,-46))],['團課教室內',()=>enter('團課教室內')],['7-11',()=>S7()],['萊爾富',()=>HL()],['旅館店面',()=>PV()?raw(new V3(24,4.4,-96),new V3(24,4.6,-46)):raw(new V3(19.3,4.2,-88),new V3(19.3,5.2,-46))],['新吉一路38號',()=>LY()],['俯瞰基地',()=>at(14,-4,125*fit(),248,42)],['正上方',()=>at(0,0,1420*Math.min(1.5,fit()),180,89.5)],['街道',()=>raw(new V3(-20.6,2.6,62),new V3(-14,3.2,18))]];for(const v of VW.slice(2)){const f=v[1];v[1]=()=>{farSet(0);f()}}
+const VW=[['力羽外觀',()=>GV()],['大門',()=>PV()?raw(new V3(-29,3,17),new V3(-6.2,3.6,20.2)):raw(new V3(-17.2,2.4,16.5),new V3(-6.2,2.9,20.4))],['招牌',()=>raw(new V3(PV()?-16.5:-14.8,2.4,7),new V3(-6.2,2.85,9.7))],['旅館',()=>at(12,24,100*fit(),318,20,10)],['團課教室',()=>raw(new V3(18.5,2.1,PV()?-60:-55.5),new V3(18.5,2.25,-46))],['團課教室內',()=>enter('團課教室內')],['7-11',()=>S7()],['萊爾富',()=>HL()],['旅館店面',()=>PV()?raw(new V3(24,4.4,-96),new V3(24,4.6,-46)):raw(new V3(19.3,4.2,-88),new V3(19.3,5.2,-46))],['新吉一路38號',()=>LY()],['俯瞰基地',()=>at(14,-4,125*fit(),248,42)],['正上方',()=>at(0,0,1420*Math.min(1.5,fit()),180,89.5)],['街道',()=>raw(new V3(-20.6,2.6,62),new V3(-14,3.2,18))]];for(const v of VW){const f=v[1];v[1]=()=>{farSet(0);f()}}
 const tab=b=>{document.querySelectorAll('#bar .v').forEach(x=>x.classList.toggle('on',x===b));if(b){const g=$('#bar'),x=()=>Math.max(0,Math.min(g.scrollWidth-g.clientWidth,b.offsetLeft+b.offsetWidth/2-g.clientWidth/2));g.scrollTo({left:x(),behavior:'smooth'});clearTimeout(tab.t);tab.t=setTimeout(()=>{if(b.classList.contains('on')&&Math.abs(g.scrollLeft-x())>30&&!tab.h)g.scrollLeft=x()},900)}};let _b=$('#bar');for(const e of['pointerdown','wheel'])_b.addEventListener(e,()=>{tab.h=1;setTimeout(()=>tab.h=0,1500)},{passive:true});
 for(const[n,f]of VW){const b=document.createElement('button');b.className='v';b.textContent=n;b.onclick=()=>{sel=null;card();out();bar(false);f();tab(b)};$('#bar').append(b)}
 const HB=document.createElement('button');HB.className='v hm';HB.textContent='首頁';HB.onclick=()=>home();
