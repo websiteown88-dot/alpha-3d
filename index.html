@@ -1568,10 +1568,10 @@ float nightK(){return 0.;}
 #if defined( RE_IndirectDiffuse ) && NUM_HEMI_LIGHTS > 0
 {float nk=nightK();if(nk>.01){vec3 wp=(-vViewPosition-viewMatrix[3].xyz)*mat3(viewMatrix);vec2 q=vec2(wp.x,-wp.z);float h=wp.y;vec3 L=vec3(0.);
  float g=nBox(q,vec4(${nSc(GX+.25)},${nSc(GS+.25)},${nSc(GE-.25)},${nSc(GN2-.25)}));
- if(g<0.&&h<5.9)L+=vec3(2.35,2.2,2.0);
+ if(g<0.&&h<5.9)L+=ambientLightColor.r>.004?vec3(2.35,2.2,2.0):vec3(5.2,4.7,3.9);/* 從外面看：室內全開；走進室內：正常亮度 */
  else if(g>-.32||h<5.9){float d=${nSc(GX)}-q.x,e=smoothstep(${nSc(GS-5)},${nSc(GS+3)},q.y)*(1.-smoothstep(${nSc(GN2-2)},${nSc(GN2+6)},q.y));
-  if(d>-.6&&h<9.)L+=vec3(1.75,1.5,1.12)*e*exp(-d*d/42.)*(1.-.55*smoothstep(3.,9.,h));
-  else if(h<6.2&&g>-.32)L+=vec3(.9,.8,.62)*exp(-max(g,0.)/2.6);}
+  if(d>-.6&&h<9.)L+=vec3(2.8,2.42,1.85)*e*exp(-d*d/60.)*(1.-.55*smoothstep(3.,9.,h));
+  else if(h<6.2&&g>-.32)L+=vec3(2.3,2.0,1.5)*exp(-max(g,0.)/3.6);}
  float s=nBox(q,vec4(-7.6,5.2,44.,47.2));if(h<4.75)L+=s<0.?vec3(1.9,1.72,1.42):vec3(1.25,1.02,.7)*exp(-s/3.6);
  else if(s<1.5)L+=vec3(.34,.27,.18)*exp(-(h-4.75)/7.);
  float y=nBox(q,vec4(-6.2,-136.,2.4,-113.));if(h<5.5)L+=vec3(1.3,1.15,.9)*exp(-max(y,0.)/3.);
@@ -1605,16 +1605,30 @@ const NON=[];/* 只在夜晚出現 */
 /* 車燈光束：跟車子影子共用位置 */
 const NBM=[];{const t=nTx(256,64,(g)=>{g.save();g.scale(1,.5);const q=g.createLinearGradient(88,0,256,0);q.addColorStop(0,'rgba(255,240,210,.75)');q.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=q;g.filter='blur(5px)';g.beginPath();g.moveTo(88,46);g.lineTo(256,8);g.lineTo(256,120);g.lineTo(88,82);g.fill();g.filter='none';nRad(g,44,64,40,'255,40,20',.7);g.restore()}),mt=nAdd(t,.8);
  for(const e of FL){const s=e[3],g=new THREE.PlaneGeometry(25,6.4);g.rotateX(-Math.PI/2);g.translate(6,.14,0);const m=new THREE.InstancedMesh(g,mt,1);m.instanceMatrix=s.instanceMatrix;m.frustumCulled=false;m.renderOrder=2;S.add(m);NBM.push([m,s]);NON.push(m)}vMV.defines={...vMV.defines,NCAR:''};vMV.needsUpdate=true}
+/* 力羽健身燈火通明：窗光、地面透光、屋簷燈條、招牌光暈 */
+const GLW=new THREE.Group(),AMB=new THREE.AmbientLight(0xffffff,0);OWNG.add(GLW);S.add(AMB);
+{const W=[[GX,GN2,0,-1,[[9.95,17.7,4],[19.3,26,3.5],[28.2,34.9,3.5]]],[GE,GN2,-1,0,[[25,31,3.5],[16.4,22.6,3.5]]],[GX,GS,1,0,[[.9,5.1,3.5],[6.9,13.2,3.5],[15,22.2,3.5],[24,31.4,3.5],[33,37,3.5]]]],A=[],B=[];
+ for(const[x,y,ux,uy,w]of W){const nx=uy,ny=-ux;for(const[a,b,h]of w){const c=(a+b)/2,X=x+ux*c,Y=y+uy*c,r=Math.atan2(nx,-ny),p=new THREE.PlaneGeometry(b-a,h-.1);p.rotateY(r);p.translate(X+nx*.03,h/2+.1,-Y-ny*.03);A.push(p);
+  const L=9.5,f=new THREE.PlaneGeometry(b-a+5,L);f.rotateX(-Math.PI/2);f.rotateY(r);f.translate(X+nx*(L/2+.1),.5,-Y-ny*(L/2+.1));B.push(f)}}
+ const ga=nTx(32,128,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,226,172,.75)');q.addColorStop(.5,'rgba(255,214,150,.34)');q.addColorStop(1,'rgba(255,205,140,.22)');g.fillStyle=q;g.fillRect(0,0,w,h)}),
+  gb=nTx(128,128,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=Math.abs(x/w-.5)*2,v=1-y/h,k=Math.max(0,1-Math.pow(u,3)*1.02)*Math.pow(v,1.6),i=(y*w+x)*4;d.data[i]=255;d.data[i+1]=214;d.data[i+2]=150;d.data[i+3]=150*k*Math.min(1,(1-u)*4)}g.putImageData(d,0,0)}),
+  add=(G,g,m,o)=>{const x=new THREE.Mesh(g,m);x.renderOrder=o;G.add(x);NON.push(x);return x};
+ add(GLW,mergeGeometries(A),nAdd(ga,.62),4);add(GLW,mergeGeometries(B),nAdd(gb,.9),2);
+ /* 燈條跟著屋頂，看室內掀屋頂時一起移開 */const bs=(x0,x1,y0,y1,z0,z1)=>new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0).translate((x0+x1)/2,(z0+z1)/2,-(y0+y1)/2),G=new THREE.Group();RFG.add(G);
+ const D=[bs(-8.05,-7.98,-43.55,-4.45,SO+.03,SO+.13),bs(-8.05,42,-4.52,-4.45,SO+.03,SO+.13),bs(-8.05,42,-43.55,-43.48,SO+.03,SO+.13),bs(-8.05,-7.98,-43.55,-4.45,TP-.07,TP+.01)];for(let i=0;i<14;i++)D.push(bs(-7.3,-6.95,-7.3-i*2.6,-6.95-i*2.6,SO-.03,SO-.005));
+ add(G,mergeGeometries(D),new THREE.MeshBasicMaterial({color:0xfff0d0,userData:{nk:1}}),0);
+ const hp=(w,h,x,y,z,c,o)=>{const g=new THREE.PlaneGeometry(w,h);g.rotateY(-Math.PI/2);g.translate(x,z,-y);add(G,g,nAdd(nTx(128,128,(k,W)=>nRad(k,W/2,W/2,W/2,c,1)),o),4)};hp(13,5.6,-7.22,-20.4,6.9,'60,130,255',.9)}
+DK.material.userData.nk=1;
 /* 招牌背光 */
-for(const g of SGN)g.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&m.map){m.emissive.set(0xffffff);m.emissiveMap=m.map;m.userData.sg=g.children.at(-1)===o?2.1:.45}});
+for(const g of SGN)g.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&m.map){m.emissive.set(0xffffff);m.emissiveMap=m.map;m.userData.sg=g.children.at(-1)===o?(g.up?1.7:.55):.5}});
 M.dgl.defines={...M.dgl.defines,NHOT:'',USE_UV:''};for(const k of['s7o','s7g','s7r','wlt'])M[k].userData.em=2.1;
 const nIn=o=>{for(;o;o=o.parent)if(o===GG||gym&&o===gym.crowd)return true;return false},HEM=S.children.find(o=>o.isHemisphereLight),DAYC=new THREE.Color(0xc9dbe8),NGTC=new THREE.Color(0x2e3550);
 function nScan(){S.traverse(o=>{if(!o.material||nIn(o)||o===NSKY)return;for(const m of[].concat(o.material)){const u=m.userData;if(u.nk||m===M.lit||m.isShaderMaterial||m.isPointsMaterial)continue;
   if(!u.n0){u.n0={e:m.envMapIntensity,i:m.emissiveIntensity,c:m.isMeshBasicMaterial?m.color.clone():null};if(m.map&&[WT.fac,WT.off,WT.gate].includes(m.map)){m.defines={...m.defines,NWIN:''};m.needsUpdate=true}}
   const b=u.n0;if(m===VEIL?.material){m.color.set(NIGHT?0x0b1226:0xe6edf2);continue}
   if(m.envMap===SKYENV)m.envMapIntensity=NIGHT?b.e*.2:b.e;if(b.c&&!m.transparent&&m.toneMapped)m.color.copy(b.c).multiplyScalar(NIGHT?.3:1);if(u.sg)m.emissiveIntensity=NIGHT?u.sg:0;if(u.em)m.emissiveIntensity=NIGHT?b.i*u.em:b.i}})}
-function setNight(v){NIGHT=v;HEM.color.set(v?0x6f8ac4:0xd6e6fb);HEM.groundColor.set(v?0x3a3c48:0x9a917c);HEM.intensity=v?.8:1.75;sun.color.set(v?0x9db4ea:0xffefd6);sun.intensity=v?.62:3.3;S.background.copy(v?NGTC:DAYC);S.fog.color.copy(v?NGTC:DAYC);NSKY.visible=v;for(const o of NON)o.visible=v;nScan();document.body.classList.toggle('nt',v);NB.textContent=v?'☀ 白天':'☾ 夜晚';NB.setAttribute('aria-label',v?'切換成白天':'切換成夜晚')}
-const nTick=()=>{const x=NIGHT&&FG&&FG.visible?3.4:1.05;/* 1–3 公里地圖提亮，道路房屋才看得清楚 */if(R.toneMappingExposure!==x)R.toneMappingExposure=x;if(NIGHT)for(const[m,s]of NBM)m.count=s.count};
+function setNight(v){NIGHT=v;HEM.color.set(v?0x6f8ac4:0xd6e6fb);HEM.groundColor.set(v?0x3a3c48:0x9a917c);HEM.intensity=v?.8:1.75;sun.color.set(v?0x9db4ea:0xffefd6);sun.intensity=v?.62:3.3;S.background.copy(v?NGTC:DAYC);S.fog.color.copy(v?NGTC:DAYC);NSKY.visible=v;for(const o of NON)o.visible=v;DK.material.color.set(v?0xffe2b4:0x7d7f7c);M.gl.opacity=v?.15:.36;nScan();document.body.classList.toggle('nt',v);NB.textContent=v?'☀ 白天':'☾ 夜晚';NB.setAttribute('aria-label',v?'切換成白天':'切換成夜晚')}
+const nTick=()=>{const x=NIGHT&&FG&&FG.visible?3.4:1.05;/* 1–3 公里地圖提亮，道路房屋才看得清楚 */if(R.toneMappingExposure!==x)R.toneMappingExposure=x;const i=NIGHT&&(inG||open||op>0);AMB.intensity=i?.02:0;GLW.visible=!i;{const k=Math.max(0,Math.min(1,(Math.hypot(cam.position.x-12,cam.position.y,cam.position.z-24)-70)/35));GLW.children[0].material.opacity=.62+k*1.5}/* 遠看時窗光加強 */if(NIGHT)for(const[m,s]of NBM)m.count=s.count};
 const NB=document.createElement('button');NB.dataset.all=1;NB.onclick=()=>setNight(!NIGHT);HB.nextElementSibling.after(NB);setNight(true);
 
 /* 只送看得到的車、樹、路人：依鏡頭逐一篩選，需要重算陰影的那一格才送全部 */
